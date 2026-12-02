@@ -3,6 +3,7 @@ import io
 import pytest
 from core import FinancialEngine, ProjectAnalyzer
 from reports import generate_pdf_buffer
+from utils import parse_brl
 
 
 def data(months=12, revenue=1000, cost=300, extra=None):
@@ -26,10 +27,10 @@ def test_payback_discounted_uses_time_value_of_money():
     assert FinancialEngine.calc_discounted_payback(0, [-100, 100]) == pytest.approx(1)
 
 
-def test_indicators_annualized_and_no_simple_payback():
+def test_indicators_only_monthly_tir_and_no_simple_payback():
     results = ProjectAnalyzer(data()).analyze()
     assert "payback_simples" not in results["base"]
-    assert results["base"]["tir_a"] == pytest.approx((1 + results["base"]["tir_m"])**12 - 1)
+    assert "tir_a" not in results["base"]
     assert results["base"]["tirm_a"] == pytest.approx((1 + results["base"]["tirm_m"])**12 - 1)
     assert "tipo" not in results and "pl_solicitado" not in results
 
@@ -56,31 +57,22 @@ def test_risk_bands_are_compatible_with_diagram():
         assert ProjectAnalyzer.classify_risk(angle) == expected
 
 
-def test_exemplo_40000_calculos_revisados():
-    """Confere números do exemplo que o usuário carrega pelo botão."""
+def test_interface_sem_dados_de_exemplo_e_tir_apenas_mensal():
     from pathlib import Path
-    app_source = Path(__file__).with_name("app.py").read_text(encoding="utf-8")
-    assert 'st.session_state["investimento"] = "40.000,00"' in app_source
-    assert 'st.session_state["investimento"] = "29.400,00"' not in app_source
-    assert 'st.button("?"' in app_source
-    assert "st.dialog" in app_source
-    assert 'format_pct(res[\'base\'][\'tir_m\'])' in app_source
-    assert 'format_pct(res[\'base\'][\'tirm_m\'])' in app_source
-    assert 'segundo os critérios do aplicativo' not in app_source
-    example = {
-        "nome": "Projeto Padrão (Exemplo)",
-        "investimento": 40000,
-        "tma_anual": .15,
-        "dados_mensais": [{"receita": 10000, "custo": 4000} for _ in range(12)],
-    }
-    result = ProjectAnalyzer(example).analyze()
-    assert result["base"]["vpl"] == pytest.approx(26804.46, abs=.01)
-    assert result["base"]["tir_m"] == pytest.approx(.1045, abs=.0001)
-    assert result["base"]["tir_a"] == pytest.approx(2.2953, abs=.0001)
-    assert result["base"]["tirm_m"] == pytest.approx(.0559, abs=.0001)
-    assert result["base"]["tirm_a"] == pytest.approx(.9206, abs=.0001)
-    assert result["base"]["payback_descontado"] == pytest.approx(6.982, abs=.001)
-    assert result["veredito"] == "APROVADO"
+    source = Path(__file__).with_name("app.py").read_text(encoding="utf-8")
+    assert "Carregar dados de exemplo" not in source
+    assert "carregar_exemplo" not in source
+    assert "TIR anual" not in source
+    assert 'st.metric("TIR mensal", format_pct(res["base"]["tir_m"]))' in source
+    assert "st.dialog" in source
+
+
+@pytest.mark.parametrize("entrada", [
+    "40000", "40000,00", "40.000,00", "40.000", "40000.00",
+    "R$ 40.000,00", "40,000.00", 40000
+])
+def test_valores_investimento_inicial_equivalentes(entrada):
+    assert parse_brl(entrada) == pytest.approx(40000.0)
 
 
 def test_pdf_contem_ajuda_e_taxas_mensais_sem_angulo():
@@ -92,11 +84,13 @@ def test_pdf_contem_ajuda_e_taxas_mensais_sem_angulo():
     pdf = fitz.open(stream=generate_pdf_buffer(result).getvalue(), filetype="pdf")
     text = "\n".join(page.get_text() for page in pdf)
     for expected in (
-        "R$ 40.000,00", "R$ 26.804,46", "TIR mensal", "TIR anual",
-        "TIRM mensal", "TIRM anual", "10,45%", "229,53%", "5,59%",
+        "R$ 40.000,00", "R$ 26.804,46", "TIR mensal",
+        "TIRM mensal", "TIRM anual", "10,45%", "5,59%",
         "92,06%", "6,98 meses", "GUIA DOS INDICADORES", "?",
     ):
         assert expected in text, expected
+    assert "TIR anual" not in text
+    assert "229,53%" not in text
     assert "ângulo" not in text.lower()
     assert "segundo os critérios do aplicativo" not in text.lower()
     assert "pró-labore" not in text.lower()

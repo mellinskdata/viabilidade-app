@@ -53,20 +53,6 @@ def rotulo_com_ajuda(rotulo, chave):
             exibir_dialogo_ajuda(chave)
 
 
-def carregar_exemplo():
-    st.session_state["nome"] = "Projeto Padrão (Exemplo)"
-    st.session_state["tma"] = "15,00"
-    st.session_state["investimento"] = "40.000,00"
-    st.session_state["meses"] = 12
-    st.session_state["historico_mensal"] = [{"receita": 10000.0, "custo": 4000.0} for _ in range(12)]
-    st.session_state.pop("resultado", None)
-    st.session_state.pop("dados_calculados", None)
-    # Evita reutilizar os ajustes da tabela anterior ao carregar novo exemplo.
-    for k in list(st.session_state):
-        if str(k).startswith("editor_mensal_"):
-            del st.session_state[k]
-
-
 if "nome" not in st.session_state:
     st.session_state["nome"] = ""
 if "tma" not in st.session_state:
@@ -80,7 +66,6 @@ if "historico_mensal" not in st.session_state:
 
 st.title("Análise de Viabilidade Econômica")
 st.write("Descubra se o seu negócio possui viabilidade financeira.")
-st.button("Carregar dados de exemplo", on_click=carregar_exemplo)
 
 st.header("1. Dados Básicos")
 st.text_input("Nome do Negócio", key="nome")
@@ -88,7 +73,7 @@ rotulo_com_ajuda("TMA (anual, %)", "TMA")
 st.text_input("Taxa Mínima de Atratividade ao ano (Ex.: 15,00)", key="tma", label_visibility="collapsed", placeholder="Ex.: 15,00")
 
 st.header("2. Receitas e Custos")
-st.text_input("Investimento Inicial (R$)", key="investimento")
+st.text_input("Investimento Inicial (R$)", key="investimento", placeholder="Ex.: 40000 ou 40.000,00", help="Aceita 40000, 40000,00 ou 40.000,00 para quarenta mil reais.")
 st.number_input("Quantos meses deseja analisar?", min_value=1, max_value=240, step=1, key="meses")
 rotulo_com_ajuda("Custos mensais", "CUSTOS")
 st.caption("Preencha as receitas e os custos de cada mês diretamente na tabela. O mês não pode ser editado.")
@@ -169,8 +154,7 @@ if "resultado" in st.session_state:
         st.metric("Valor presente líquido", format_brl(res["base"]["vpl"]))
     with c2:
         rotulo_com_ajuda("TIR", "TIR")
-        st.metric("TIR anual", format_pct(res["base"]["tir_a"]))
-        st.caption(f"**TIR mensal:** {format_pct(res['base']['tir_m'])}")
+        st.metric("TIR mensal", format_pct(res["base"]["tir_m"]))
     with c3:
         rotulo_com_ajuda("TIRM", "TIRM")
         st.metric("TIRM anual", format_pct(res["base"]["tirm_a"]))

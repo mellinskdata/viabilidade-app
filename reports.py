@@ -47,7 +47,6 @@ def generate_pdf_buffer(results):
         [indicador_com_ajuda("TMA anual", "tma"), format_pct(base["tma_a"])],
         [indicador_com_ajuda("VPL", "vpl"), format_brl(base["vpl"])],
         [indicador_com_ajuda("TIR mensal", "tir"), format_pct(base["tir_m"])],
-        [indicador_com_ajuda("TIR anual", "tir"), format_pct(base["tir_a"])],
         [indicador_com_ajuda("TIRM mensal", "tirm"), format_pct(base["tirm_m"])],
         [indicador_com_ajuda("TIRM anual", "tirm"), format_pct(base["tirm_a"])],
         [indicador_com_ajuda("Payback Descontado", "payback"),
@@ -77,7 +76,7 @@ def generate_pdf_buffer(results):
     glossario = [
         ("tma", "TMA", "Taxa mínima de rentabilidade exigida pelo investidor; serve como taxa de desconto para trazer valores futuros ao presente."),
         ("vpl", "VPL", "Valor presente das entradas e saídas de caixa do projeto, descontadas pela TMA. VPL positivo indica criação de valor."),
-        ("tir", "TIR", "Taxa que torna o VPL igual a zero. A taxa mensal é calculada com os fluxos mensais; a taxa anual é a equivalente composta."),
+        ("tir", "TIR", "Taxa que torna o VPL igual a zero. É apresentada ao mês, de acordo com os fluxos mensais do projeto."),
         ("tirm", "TIRM", "Taxa modificada que considera taxas realistas para financiar saídas e reinvestir entradas. O valor anual equivale à capitalização do mensal."),
         ("payback", "Payback Descontado", "Tempo estimado para recuperar o investimento inicial, considerando os fluxos de caixa descontados pela TMA."),
         ("risco", "Sensibilidade da TIR", "Avalia como mudanças nas receitas poderiam afetar a rentabilidade do projeto. É uma análise de cenários, não uma probabilidade de prejuízo."),

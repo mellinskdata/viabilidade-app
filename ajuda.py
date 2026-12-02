@@ -22,7 +22,7 @@ O VPL traz todos os fluxos de caixa futuros de um investimento para o valor pres
 
 **O que é:** A taxa de juros percentual que o projeto promete entregar.
 
-A TIR é a taxa que zera o VPL de um investimento. Em termos práticos, ela mostra a rentabilidade anual composta gerada pelo projeto. Para o investimento valer a pena, a TIR deve ser superior à TMA.""",
+A TIR é a taxa que zera o VPL de um investimento. Em termos práticos, a TIR mensal mostra a rentabilidade dos fluxos de caixa de cada mês. Para avaliar se o investimento vale a pena, compare a TIR com a TMA equivalente mensal.""",
     "TIRM": """**TIRM (Taxa Interna de Retorno Modificada)**
 
 **O que é:** Uma evolução mais realista da TIR tradicional.

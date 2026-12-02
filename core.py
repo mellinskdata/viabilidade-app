@@ -79,7 +79,6 @@ class ProjectAnalyzer:
             "tma_a": tma_a,
             "vpl": FinancialEngine.calc_npv(tma_m, cfs),
             "tir_m": tir_m,
-            "tir_a": FinancialEngine.annualize_rate(tir_m),
             "tirm_m": tirm_m,
             "tirm_a": FinancialEngine.annualize_rate(tirm_m),
             "payback_descontado": FinancialEngine.calc_discounted_payback(tma_m, cfs),
