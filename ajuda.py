@@ -27,7 +27,7 @@ A TIR é a taxa que zera o VPL de um investimento. Em termos práticos, a TIR me
 
 **O que é:** Uma evolução mais realista da TIR tradicional.
 
-A TIRM corrige as principais falhas da TIR comum, assumindo taxas realistas para o reinvestimento dos lucros obtidos ao longo do projeto. Apresenta uma taxa mais próxima do mercado.""",
+A TIRM corrige as principais falhas da TIR comum, assumindo taxas realistas para o reinvestimento dos lucros obtidos ao longo do projeto. É apresentada ao mês, de acordo com o período dos fluxos de caixa.""",
     "PAYBACK": """**Payback Descontado**
 
 **O que é:** O tempo que o dinheiro investido leva para voltar para o seu bolso.

@@ -157,8 +157,7 @@ if "resultado" in st.session_state:
         st.metric("TIR mensal", format_pct(res["base"]["tir_m"]))
     with c3:
         rotulo_com_ajuda("TIRM", "TIRM")
-        st.metric("TIRM anual", format_pct(res["base"]["tirm_a"]))
-        st.caption(f"**TIRM mensal:** {format_pct(res['base']['tirm_m'])}")
+        st.metric("TIRM mensal", format_pct(res["base"]["tirm_m"]))
 
     rotulo_com_ajuda("Payback Descontado", "PAYBACK")
     pb = res["base"]["payback_descontado"]

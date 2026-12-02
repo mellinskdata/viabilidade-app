@@ -11,11 +11,6 @@ class FinancialEngine:
         return (1 + tma_anual) ** (1 / 12) - 1
 
     @staticmethod
-    def annualize_rate(rate):
-        """Converte uma taxa efetiva mensal em efetiva anual."""
-        return (1 + rate) ** 12 - 1 if rate is not None and rate >= -1 else None
-
-    @staticmethod
     def calc_npv(rate: float, cash_flows: list) -> float:
         return sum(cf / ((1 + rate) ** t) for t, cf in enumerate(cash_flows))
 
@@ -80,7 +75,6 @@ class ProjectAnalyzer:
             "vpl": FinancialEngine.calc_npv(tma_m, cfs),
             "tir_m": tir_m,
             "tirm_m": tirm_m,
-            "tirm_a": FinancialEngine.annualize_rate(tirm_m),
             "payback_descontado": FinancialEngine.calc_discounted_payback(tma_m, cfs),
         }
 

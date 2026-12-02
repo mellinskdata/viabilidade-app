@@ -31,7 +31,8 @@ def test_indicators_only_monthly_tir_and_no_simple_payback():
     results = ProjectAnalyzer(data()).analyze()
     assert "payback_simples" not in results["base"]
     assert "tir_a" not in results["base"]
-    assert results["base"]["tirm_a"] == pytest.approx((1 + results["base"]["tirm_m"])**12 - 1)
+    assert "tirm_a" not in results["base"]
+    assert results["base"]["tirm_m"] is not None
     assert "tipo" not in results and "pl_solicitado" not in results
 
 
@@ -57,13 +58,15 @@ def test_risk_bands_are_compatible_with_diagram():
         assert ProjectAnalyzer.classify_risk(angle) == expected
 
 
-def test_interface_sem_dados_de_exemplo_e_tir_apenas_mensal():
+def test_interface_sem_dados_de_exemplo_e_taxas_apenas_mensais():
     from pathlib import Path
     source = Path(__file__).with_name("app.py").read_text(encoding="utf-8")
     assert "Carregar dados de exemplo" not in source
     assert "carregar_exemplo" not in source
     assert "TIR anual" not in source
+    assert "TIRM anual" not in source
     assert 'st.metric("TIR mensal", format_pct(res["base"]["tir_m"]))' in source
+    assert 'st.metric("TIRM mensal", format_pct(res["base"]["tirm_m"]))' in source
     assert "st.dialog" in source
 
 
@@ -85,12 +88,14 @@ def test_pdf_contem_ajuda_e_taxas_mensais_sem_angulo():
     text = "\n".join(page.get_text() for page in pdf)
     for expected in (
         "R$ 40.000,00", "R$ 26.804,46", "TIR mensal",
-        "TIRM mensal", "TIRM anual", "10,45%", "5,59%",
+        "TIRM mensal", "10,45%", "5,59%",
         "92,06%", "6,98 meses", "GUIA DOS INDICADORES", "?",
     ):
         assert expected in text, expected
     assert "TIR anual" not in text
+    assert "TIRM anual" not in text
     assert "229,53%" not in text
+    assert "92,06%" not in text
     assert "ângulo" not in text.lower()
     assert "segundo os critérios do aplicativo" not in text.lower()
     assert "pró-labore" not in text.lower()
